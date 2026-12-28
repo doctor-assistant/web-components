@@ -8,7 +8,6 @@ import {
   StartTutorial,
 } from "../../../core/Recorder";
 import state from "../../../store";
-import { getSpecialtiesByProfessionalId } from "../../../utils/indexDb";
 import {
   ConsultationReportSchema,
   ConsultationResponse,
@@ -82,13 +81,9 @@ export class DaaiConsultationActions {
     state.openModalSpecialty = true;
   }
 
+  // A especialidade do profissional é carregada pelo daai-consultation-recorder
+  // (utils/specialty-session)
   async componentDidLoad() {
-    const specialtyByProfessionalId = await getSpecialtiesByProfessionalId(this.professional);
-    if (specialtyByProfessionalId.mostRecentSpecialty && specialtyByProfessionalId.specialtiesAsStrings) {
-      state.specialtyTitle = specialtyByProfessionalId.mostRecentSpecialty.title;
-      state.chooseSpecialty = specialtyByProfessionalId.mostRecentSpecialty.id;
-    }
-
     const storedValue = localStorage.getItem("checkboxState");
     state.isChecked = storedValue !== null ? JSON.parse(storedValue) : "";
     this.title = `Especialidade`;
@@ -126,7 +121,7 @@ export class DaaiConsultationActions {
   }
 
 
-  private canStart = () => Boolean(this.professional && this.apikey);
+  private canStart = () => Boolean(this.professional && this.apikey && !state.isSpecialtyLoading);
 
   renderButtons() {
     if (this.skipConsultationType && ["initial", "choosen"].includes(state.status)) {
@@ -148,7 +143,7 @@ export class DaaiConsultationActions {
               id={canStartNow ? "start-recording" : "start-recording-disabled"}
               disabled={!canStartNow}
               onClick={() => {
-                if (!canStartNow) return;
+                if (!this.canStart()) return;
                 if (this.isTrue(this.skipConsultationType)) {
                   startRecording({
                     isRemote: !!this.telemedicine,

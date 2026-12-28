@@ -1,5 +1,4 @@
 import Dexie from "dexie";
-import state from "../store";
 import { ConsultationReportSchema, ConsultationPrescriptionData } from "../components/entities/consultation.entity";
 interface Specialty {
   id: string;
@@ -109,9 +108,6 @@ export async function getSpecialtiesByProfessionalId(professionalId: string): Pr
     const mostRecentSpecialty = specialties.find(
       (s) => s.id === mostRecentRelation.specialtyId
     ) || null;
-
-    state.specialtyTitle = mostRecentSpecialty.title
-    state.chooseSpecialty = mostRecentSpecialty.id
 
     return {
       specialtiesAsStrings,

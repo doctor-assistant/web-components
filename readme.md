@@ -257,7 +257,7 @@ Para utilizar o componente via CDN, adicione o seguinte script ao seu HTML:
 
 ## Especialidades
 
-A propriedade `specialty` permite definir a especialidade desejada no componente, definindo o modelo em que o registro será gerado. Quando essa propriedade é fornecida, o seletor de especialidade será desabilitado, garantindo que todos os usuários utilizem a mesma especialidade.
+A propriedade `specialty` permite definir a especialidade desejada no componente, definindo o modelo em que o registro será gerado. Quando essa propriedade é fornecida, o seletor de especialidade fica escondido e todas as consultas usam essa especialidade, garantindo que todos os usuários utilizem a mesma.
 
 ### Especialidades disponíveis:
 
@@ -304,7 +304,9 @@ caso você queira setar a especialidade como `Psiquiatria`
 
 ⚠️ importante!
 
-- essa propriedade não é obrigatória, caso você não passe o usuário poderá escolher no select a especialidade desejada, caso isso não aconteça o valor default é genérico.
+- essa propriedade não é obrigatória. Sem ela, o usuário escolhe a especialidade no seletor, que começa pela última que esse profissional (`professional`) escolheu neste navegador; se ele nunca escolheu, o valor é genérico.
+- a escolha de um profissional não passa para outro: ao trocar `professional`, ou montar o componente para outro profissional, vale a última especialidade desse profissional, ou a genérica.
+- se você mudar `specialty` ou `professional` com o componente já na tela, a mudança vale a partir da próxima consulta: a consulta em gravação termina com a especialidade com que começou.
 - sempre verifique se o nome da especialidade está correto, caso esteja com erro de digitação o registro será gerado como genérico.
 
 ## eventos

@@ -78,6 +78,9 @@ export namespace Components {
         "professional": string;
         "reportSchema"?: string;
         "skipConsultationType": boolean;
+        /**
+          * Especialidade da consulta. Com ela, o seletor de especialidade fica escondido. Sem ela, vale a escolha do usuário no seletor, que começa pela última que esse profissional usou neste navegador; sem escolha, a genérica.
+         */
         "specialty": string;
         "telemedicine": boolean;
         "videoElement"?: HTMLVideoElement;
@@ -514,6 +517,9 @@ declare namespace LocalJSX {
         "professional"?: string;
         "reportSchema"?: string;
         "skipConsultationType"?: boolean;
+        /**
+          * Especialidade da consulta. Com ela, o seletor de especialidade fica escondido. Sem ela, vale a escolha do usuário no seletor, que começa pela última que esse profissional usou neste navegador; sem escolha, a genérica.
+         */
         "specialty"?: string;
         "telemedicine"?: boolean;
         "videoElement"?: HTMLVideoElement;

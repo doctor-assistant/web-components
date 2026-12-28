@@ -1,6 +1,6 @@
 import { Component, h, Prop, State } from "@stencil/core";
 import state from "../../../store";
-import { saveSpecialtyByProfessionalId } from "../../../utils/indexDb";
+import { chooseSpecialtyForProfessional } from "../../../utils/specialty-session";
 
 @Component({
   tag: "daai-specialty",
@@ -44,10 +44,8 @@ export class DaaiSpecialty {
     this.chooseSpecialty = specialty.id;
     this.chooseSpecialtyTitle = specialty.title;
     if (this.chooseSpecialty) {
-      state.chooseSpecialty = this.chooseSpecialty;
-      state.specialtyTitle = this.chooseSpecialtyTitle;
       state.openModalSpecialty = false;
-      saveSpecialtyByProfessionalId(this.professional, this.chooseSpecialty);
+      chooseSpecialtyForProfessional(this.professional, specialty);
     } else {
       console.warn("Nenhuma especialidade foi selecionada.");
     }

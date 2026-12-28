@@ -7,6 +7,8 @@ import { deleteChunk, deleteConsultationById, getConsultation, getConsultationsB
 import { EventSourceManager } from "../utils/sse";
 import { chunkLimits } from "../utils/chunk-limits";
 import { classifyUploadStatus } from "../utils/upload-outcome";
+import { resolveSpecialty } from "../utils/resolve-specialty";
+import { specialtyReady } from "../utils/specialty-session";
 
 // Chunk durations live in utils/chunk-limits (the first chunk is shorter).
 const CHUNK_CONFIG = {
@@ -49,6 +51,9 @@ let chunkStartTime: number = 0;
 let audioContextStartTime: number = 0;
 let currentConsultation: ConsultationResponse | null = null;
 let currentChunkIndex: number = -1;
+// Especialidade da consulta em gravação, fixada no start: vai no start, em cada
+// chunk e no finish, mesmo que o atributo ou a escolha mudem no meio.
+let currentSpecialty: string | null = null;
 
 let screenStream: MediaStream | null = null;
 
@@ -153,6 +158,9 @@ export const startRecording = async (
     }
     state.openTutorialPopup = false;
 
+    await specialtyReady();
+    const specialty = resolveSpecialty(state);
+
     const devices = {
       isMobile: isMobile(),
       os: getOSInfo(),
@@ -169,7 +177,7 @@ export const startRecording = async (
       },
       body: JSON.stringify({
         professionalId: professional,
-        metadata: { ...metadata, daai: { version, origin: "consultation-recorder-component", ...devices, telemedicine: isRemote, specialty: state.chooseSpecialty } }
+        metadata: { ...metadata, daai: { version, origin: "consultation-recorder-component", ...devices, telemedicine: isRemote, specialty } }
       })
     });
 
@@ -185,6 +193,7 @@ export const startRecording = async (
       start(consultation);
     }
     currentConsultation = consultation;
+    currentSpecialty = specialty;
     currentChunkIndex = -1; // Will be incremented to 0 before first chunk
     state.chooseModality = true;
 
@@ -316,7 +325,7 @@ export const startRecording = async (
             index: currentChunkIndex,
             retryCount: 0,
             timestamp: Date.now(),
-            specialty: state.chooseSpecialty || 'generic',
+            specialty: currentSpecialty || resolveSpecialty(state),
             reportSchema: state.reportSchema,
             prescriptionData: state.prescriptionData,
           };
@@ -489,7 +498,7 @@ export const finishRecording = async ({
     const baseUrl = mode === "dev"
       ? "https://apim.doctorassistant.ai/api/sandbox"
       : "https://apim.doctorassistant.ai/api/production";
-    specialty = specialty || 'generic'
+    specialty = currentSpecialty || specialty || 'generic'
     const response = await fetch(baseUrl + API_ENDPOINTS.CONSULTATION_FINISH(
       currentConsultation.id,
       currentConsultation.recording.id
