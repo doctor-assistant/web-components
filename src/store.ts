@@ -18,6 +18,7 @@ const { state, onChange } = createStore({
   chooseSpecialty: "",
   specialtyTitle: "",
   defaultSpecialty: "",
+  isSpecialtyLoading: false,
   isProcessingChunk: false,
   reportSchema: undefined,
   prescriptionData: undefined,

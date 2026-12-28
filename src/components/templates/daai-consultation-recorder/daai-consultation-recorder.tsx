@@ -1,4 +1,4 @@
-import { Component, h, Host, Prop, State } from "@stencil/core";
+import { Component, h, Host, Prop, State, Watch } from "@stencil/core";
 import {
   retryChunkedConsultations,
   retryOldConsultations,
@@ -8,6 +8,8 @@ import {
 import state from "../../../store";
 import { getSpecialty } from "../../../utils/Specialty";
 import { saveSpecialties } from "../../../utils/indexDb";
+import { resolveSpecialty } from "../../../utils/resolve-specialty";
+import { loadSpecialtyForProfessional } from "../../../utils/specialty-session";
 import { getReportSchema } from "../../../utils/json-schema";
 import {
   ConsultationReportSchema,
@@ -27,7 +29,12 @@ export class DaaiConsultationRecorder {
   @Prop() onStart: (consultation: ConsultationResponse) => void;
 
   @Prop() apikey: string;
-  @Prop() specialty: string = state.chooseSpecialty;
+  /**
+   * Especialidade da consulta. Com ela, o seletor de especialidade fica escondido.
+   * Sem ela, vale a escolha do usuário no seletor, que começa pela última que esse
+   * profissional usou neste navegador; sem escolha, a genérica.
+   */
+  @Prop() specialty: string;
   @Prop() metadata: string;
   @Prop() reportSchema?: string;
   @Prop() prescriptionData?: string;
@@ -102,16 +109,13 @@ export class DaaiConsultationRecorder {
   }
 
   private onExternalFinish = () => {
-    const specialty =
-      this.specialty || state.defaultSpecialty || state.chooseSpecialty || "generic";
-
     finishRecording({
       mode: this.mode,
       apikey: this.apikey,
       success: this.onSuccess,
       error: this.onError,
       onEvent: this.onEvent,
-      specialty,
+      specialty: resolveSpecialty(state),
       reportSchema: this.reportSchemaObject,
     });
   };
@@ -120,12 +124,17 @@ export class DaaiConsultationRecorder {
     this.mode = this.apikey && /PRODUCTION/i.test(this.apikey) ? "prod" : "dev";
     const spec = await getSpecialty(this.mode);
     await saveSpecialties(spec);
+    await loadSpecialtyForProfessional(this.professional, this.specialty);
+  }
+
+  // Outro profissional ou outro atributo: a especialidade começa do zero para ele
+  @Watch("professional")
+  @Watch("specialty")
+  handleSpecialtySourceChange() {
+    loadSpecialtyForProfessional(this.professional, this.specialty);
   }
 
   async componentDidLoad() {
-    if (this.specialty) {
-      state.defaultSpecialty = this.specialty;
-    }
     await retryOldConsultations(this.mode, this.apikey);
     await retryChunkedConsultations(this.mode, this.apikey);
 
@@ -180,7 +189,7 @@ export class DaaiConsultationRecorder {
             <div id="buttons-section">
               <daai-consultation-actions
                 apikey={this.apikey}
-                specialty={state.defaultSpecialty || state.chooseSpecialty}
+                specialty={resolveSpecialty(state)}
                 metadata={this.metadataObject}
                 prescriptionData={this.prescriptionDataObject}
                 reportSchema={this.reportSchemaObject}
